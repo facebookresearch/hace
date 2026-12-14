@@ -1,0 +1,296 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Heterogeneous Agentic Coevolution (HACE)</title>
+<meta name="description" content="Heterogeneous Agentic Coevolution (HACE) jointly evolves specialized foundation models and LLM agents through reciprocal learning.">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Heterogeneous Agentic Coevolution">
+<meta property="og:description" content="A framework that jointly evolves specialized foundation models and LLM agents through reciprocal learning. HACE outperforms the evaluated self-improving methods on the primary task metrics across recommendation systems, protein function prediction and crystal stability prediction.">
+<meta property="og:image" content="https://facebookresearch.github.io/hace/assets/img/preview.png">
+<meta property="og:url" content="https://facebookresearch.github.io/hace/">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://facebookresearch.github.io/hace/assets/img/preview.png">
+<link rel="icon" type="image/png" href="assets/img/favicon-64.png">
+<link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
+<link rel="stylesheet" href="assets/css/site.css">
+</head>
+<body>
+
+<header class="hero">
+  <div class="wide">
+    <img class="logo" src="assets/img/logo.png" alt="" width="84" height="80">
+    <h1>Heterogeneous Agentic Coevolution</h1>
+    <div class="authors">
+      <span><a href="https://wenqian-ye.github.io/">Wenqian Ye</a><sup>1,2,*</sup>,</span>
+      <span><a href="https://guanziwei.github.io/">Ziwei Guan</a><sup>1</sup>,</span>
+      <span><a href="https://www.linkedin.com/in/zi-yang-83186211">Zi Yang</a><sup>1</sup>,</span>
+      <span><a href="https://scholar.google.com/citations?user=7W2HsqsAAAAJ">Shivani Modi</a><sup>1</sup>,</span>
+      <span><a href="https://www.linkedin.com/in/congwu7/">Cici Cong Wu</a><sup>1</sup>,</span>
+      <span><a href="https://scholar.google.com/citations?user=OKsf2MUAAAAJ">Yunlong He</a><sup>1</sup>,</span>
+      <span><a href="https://scholar.google.com/citations?user=6S0hCI8AAAAJ">Yuxin Chen</a><sup>1</sup>,</span>
+      <span><a href="https://www.linkedin.com/in/zhengyu-zhang-7b2bb4b7">Zhengyu Zhang</a><sup>1</sup>,</span>
+      <span><a href="https://scholar.google.com/citations?user=RbhS2h4AAAAJ">Liang Luo</a><sup>1</sup>,</span>
+      <span><a href="https://www.linkedin.com/in/venkatesh-ranganathan-0132b91/">Venkatesh Ranganathan</a><sup>1</sup>,</span>
+      <span><a href="https://jsycsjh.github.io/">Jianhui Sun</a><sup>1</sup>,</span>
+      <span><a href="https://www.linkedin.com/in/yaoyantao">Yantao Yao</a><sup>1</sup>,</span>
+      <span><a href="https://scholar.google.com/citations?user=vwMK46QAAAAJ">Wenlin Chen</a><sup>1</sup>,</span>
+      <span><a href="https://scholar.google.com/citations?user=O980xUoAAAAJ">Buyun Zhang</a><sup>1,&dagger;</sup>,</span>
+      <span><a href="https://scholar.google.com/citations?user=Wa04AJoAAAAJ">Ellie Dingqiao Wen</a><sup>1,&dagger;</sup>,</span>
+      <span><a href="https://www.cs.virginia.edu/~rmw7my/index.html">Henry Kautz</a><sup>2,&dagger;</sup>,</span>
+      <span><a href="https://www.cs.virginia.edu/~az9eg/website/home.html">Aidong Zhang</a><sup>2,&dagger;</sup></span>
+    </div>
+    <div class="affil">
+      <span><img class="logo-meta" src="assets/img/logo-meta.svg" width="288" height="191" alt=""><sup>1</sup>Meta AI</span>
+      <span><img class="logo-uva" src="assets/img/logo-uva.svg" width="147" height="150" alt=""><sup>2</sup>University of Virginia</span>
+    </div>
+    <div class="notes"><sup>*</sup>Work done at Meta &nbsp;&nbsp; <sup>&dagger;</sup>Joint supervision</div>
+    <div class="links">
+      <a class="btn" href="https://arxiv.org/abs/2610.16078" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2h8l6 6v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zm7 1.5V9h5.5L13 3.5zM8 13h8v1.6H8V13zm0 3.4h8V18H8v-1.6z"/></svg>
+        <span>Paper</span>
+      </a>
+      <a class="btn" href="https://arxiv.org/pdf/2610.16078" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 3v10.17l3.59-3.58L18 11l-6 6-6-6 1.41-1.41L11 13.17V3h2zM5 19h14v2H5v-2z"/></svg>
+        <span>PDF</span>
+      </a>
+      <a class="btn" href="https://github.com/facebookresearch/hace" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56v-1.96c-3.2.7-3.87-1.54-3.87-1.54-.52-1.33-1.28-1.68-1.28-1.68-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.41-2.69 5.38-5.25 5.67.41.36.78 1.06.78 2.14v3.17c0 .31.21.68.8.56C20.21 21.38 23.5 17.08 23.5 12 23.5 5.65 18.35.5 12 .5z"/></svg>
+        <span>Code</span>
+      </a>
+      <a class="btn" href="#bibtex">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.2 6C4.9 6 3 7.9 3 10.2V18h7v-7H6.1c0-1.4 1.1-2.5 2.5-2.5H10V6H7.2zm9 0C13.9 6 12 7.9 12 10.2V18h7v-7h-3.9c0-1.4 1.1-2.5 2.5-2.5H19V6h-2.8z"/></svg>
+        <span>BibTeX</span>
+      </a>
+    </div>
+  </div>
+</header>
+
+<main>
+
+<section id="teaser" class="teaser">
+  <div class="wide">
+    <figure class="card" id="fig-overview">
+      <div class="viz" id="viz-fig1" role="img" aria-label="Human-directed optimization compared with heterogeneous agentic coevolution"></div>
+    </figure>
+    <p class="lead">HACE jointly evolves a specialized foundation model and an LLM agent through reciprocal learning, and
+      employs evolutionary search to optimize their interaction harness.</p>
+  </div>
+</section>
+
+<section id="abstract" class="light">
+  <div class="col">
+    <h2>Abstract</h2>
+    <p>Recent advances in self-improving LLM agents have demonstrated the potential of AI systems that drive their own
+      intelligence. However, many domain-specific applications rely on <i>specialized foundation models</i> that possess
+      strong domain expertise but remain dependent on human-designed improvements. Extending recursive self-improvement
+      to these models presents a key challenge: as a specialist improves, the strategies used to advance it must also
+      adapt. To address this challenge, we propose <b>Heterogeneous Agentic Coevolution (HACE)</b>, a framework that
+      jointly evolves <i>specialized foundation models</i> and <i>LLM agents</i> through reciprocal learning. HACE
+      improves the specialist through supervised learning while training the agent with on-policy reinforced
+      self-training, guided by verified performance gains on the current specialist. The agent's exploration, in turn,
+      informs subsequent specialist training, enabling both models to adapt to each other's progress. To sustain this
+      reciprocal learning, HACE further employs evolutionary search to optimize their interaction harness, adapting how
+      the models exchange information and select training experiences as their capabilities evolve. We evaluate HACE
+      across three challenging domains: recommendation systems, protein function prediction in biology, and crystal
+      stability prediction in material discovery. We show that HACE outperforms the evaluated self-improving methods on
+      the primary task metrics across all three domains. These results shed light on heterogeneous coevolution as a
+      universal approach to improving specialized foundation models through reciprocal interaction with a learning
+      agent.</p>
+  </div>
+</section>
+
+<section id="method">
+  <div class="col">
+    <h2>Method</h2>
+    <p>Let <i>S</i> denote the specialist, <i>A</i> the agent, and <i>H</i> the harness. Each round has four steps.
+      Agent exploration selects specialist training experience. Joint validation retains the specialist and harness,
+      after which fresh verified responses train the agent.</p>
+  </div>
+  <div class="wide">
+    <figure class="card loop" id="fig-loop">
+      <div class="viz" id="viz-loop" role="img" aria-label="The four steps of a HACE round: harness optimization, specialist optimization, joint selection and agent optimization"></div>
+    </figure>
+  </div>
+  <div class="col">
+    <h3 class="step-harness">Harness Optimization</h3>
+    <p>We propose a harness <i>H</i>&prime; by modifying a parent from an archive of accepted harnesses. Its fields
+      control the task information and specialist context shown to the agent, how responses are interpreted, and which
+      examples train each learner.</p>
+    <h3 class="step-specialist">Specialist Optimization</h3>
+    <p>Under <i>H</i>&prime;, the agent receives a prompt constructed from a training input and the predictions of
+      <i>S</i>, without access to its label. A fixed optimization budget produces <i>S</i>&prime; using the original
+      supervised task loss. Agent exploration determines where to train, while task labels determine what the
+      specialist learns.</p>
+    <h3 class="step-selection">Joint Selection</h3>
+    <p>With <i>A</i> fixed, we compare the proposed pair (<i>S</i>&prime;, <i>H</i>&prime;) and the current pair on
+      the same validation batch. Joint prediction ranks candidates by <i>s</i>(<i>c</i>) + &lambda;<i>a</i>(<i>c</i>),
+      with &lambda; fit from {0, 0.25, 0.5, 1, 2, 4, 8} on one fold and evaluated on the other. The proposal is accepted
+      when &Delta;<i>J</i> &gt; 0. Otherwise, we restore the specialist parameters, optimizer, calibration, and
+      harness.</p>
+    <h3 class="step-agent">Agent Optimization</h3>
+    <p>We collect fresh responses with <i>A</i> under the retained pair. With <i>q</i><sup>A</sup> and
+      <i>q</i><sup>S</sup> the respective task qualities, the response contribution is <i>r</i> =
+      <i>q</i><sup>A</sup> &minus; <i>q</i><sup>S</sup>. We keep the original response with the largest positive
+      contribution for each eligible instance, and the agent trains on these with on-policy reinforced
+      self-training.</p>
+  </div>
+</section>
+
+<section id="verification" class="light">
+  <div class="col">
+    <h2>Verification</h2>
+    <p>We evaluate each response against the label using the same task constraints as the specialist. A response
+      passes verification when its prediction is valid, supervision is evaluable, and <i>r</i> &gt; 0. Sample
+      responses below to see which one is kept.</p>
+  </div>
+  <div class="wide">
+    <figure class="card" id="fig-verify">
+      <div class="viz" id="viz-verify" aria-label="Interactive illustration of response verification against the specialist ranking"></div>
+      <figcaption>Verification on one instance, with contribution <i>r</i> = <i>q</i><sup>A</sup> &minus;
+        <i>q</i><sup>S</sup>. We keep the response with the largest positive contribution.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section id="results">
+  <div class="col">
+    <h2>Main Results</h2>
+    <p>In each domain, we begin with specialists already trained to convergence. We compare against ReST-EM,
+      Meta-Harness, OpenEvolve, DGM and TTT-Discover. By default, we use Gemma-4 E4B as the LLM agent.</p>
+    <h3>Recommendation</h3>
+    <p>HACE achieves the highest mean HR@10 in all 15 settings. Relative gains over Base range from 2.9% to 18.5%,
+      averaging 12.1% across settings. On ML-1M, several evolution methods fall below the initial SASRec and HSTU
+      models, while HACE improves all three architectures.</p>
+  </div>
+  <div class="wide">
+    <figure class="card" id="fig-rec">
+      <div class="viz" id="viz-rec" aria-label="HR@10 of each method relative to Base across 15 recommendation settings"></div>
+      <figcaption>HR@10 relative to Base in the 15 recommendation settings. Means on three random seeds.</figcaption>
+    </figure>
+  </div>
+  <div class="col">
+    <h3>Protein Function Prediction and Material Discovery</h3>
+    <p>On CAFA, HACE raises NDCG from 0.6285 to 0.6745 with ESM-2 and from 0.6241 to 0.6739 with ProtT5-XL. Existing
+      evolution methods improve over Base by at most 0.0040 and 0.0032, respectively. On WBM, all competing methods
+      improve NDCG over Base, from 0.6388 to at least 0.6474. HACE reaches 0.6541, exceeding the strongest competing
+      mean by 0.0028.</p>
+  </div>
+  <div class="wide">
+    <figure class="card" id="fig-sci">
+      <div class="viz" id="viz-sci" aria-label="Means with standard deviations per method on CAFA and WBM, with Base as a dashed line"></div>
+      <figcaption>NDCG on CAFA and WBM. Means with standard deviations on three random seeds. The dashed line marks
+        Base.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section id="analysis" class="light">
+  <div class="col">
+    <h2>Analysis</h2>
+    <h3>Evolution Dynamics</h3>
+    <p>In HACE, each retained specialist and harness defines the starting point for the next round. HACE reaches the
+      highest selection score in all three recorded trajectories.</p>
+  </div>
+  <div class="wide">
+    <figure class="card" id="fig-evo">
+      <div class="viz" id="viz-evo" aria-label="Best recorded selection score per round for each method in three domains"></div>
+      <figcaption>Best recorded selection scores, measured by HR@10, Recall@10 and mean NDCG@3 and NDCG@5. Dashed
+        lines mark the frozen specialist.</figcaption>
+    </figure>
+  </div>
+  <div class="col">
+    <h3>Harness Changes</h3>
+    <p>Recorded changes include removing genre metadata, targeting difficult training instances, and hiding candidate
+      ranks from the agent. The harness search changes both the context used for prediction and the experience used
+      for reciprocal learning.</p>
+  </div>
+  <div class="wide">
+    <figure class="card" id="fig-timeline">
+      <div class="viz" id="viz-timeline" aria-label="Recorded selection scores and their running maxima from one run in each domain, with selected updates"></div>
+      <figcaption>Selection scores and their running maxima from one run in each domain. Filled points mark selected
+        updates.</figcaption>
+    </figure>
+  </div>
+  <div class="col">
+    <h3>Case Studies</h3>
+    <p>HACE recovers a matching product variant, places two relevant protein terms in the top five, and brings a
+      second stable phase into the top three.</p>
+  </div>
+  <div class="wide">
+    <figure class="card" id="fig-cases">
+      <div class="viz" id="viz-cases" aria-label="Case studies comparing specialist and joint predictions in three domains"></div>
+      <figcaption>Specialist and joint predictions in three domains. Drag the protein and the crystal to rotate them.
+        Protein structure from AlphaFold DB model AF-P00157-F1 (CC BY 4.0).</figcaption>
+    </figure>
+  </div>
+  <div class="col">
+    <h3>Ablation Study</h3>
+    <p>Removing agent optimization causes the largest drop on Toys, from 0.0706 to 0.0622. On CAFA, removing harness
+      or specialist optimization reduces NDCG by 0.0438 and 0.0435, respectively. Removing agent-guided experience
+      lowers performance even when specialist optimization remains enabled, by 0.0044 on Toys, 0.0170 on CAFA, and
+      0.0034 on WBM. Removing joint selection also reduces all three scores.</p>
+  </div>
+  <div class="wide">
+    <figure class="card" id="fig-ablation">
+      <div class="viz" id="viz-ablation" aria-label="Leave-one-out ablation in three domains"></div>
+      <figcaption>HR@10 for Toys/SASRec and mean NDCG for CAFA/ESM-2 650M and WBM/CHGNet.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section id="harness">
+  <div class="col">
+    <h2>Harness</h2>
+    <p>Harness fields control the task information and specialist context shown to the agent, how responses are
+      interpreted, and which examples train each learner.</p>
+  </div>
+  <div class="wide">
+    <figure class="card" id="fig-harness">
+      <div class="viz" id="viz-harness" aria-label="Harness fields and prompt templates for each domain"></div>
+    </figure>
+  </div>
+</section>
+
+<section id="bibtex" class="light">
+  <div class="col">
+    <h2>BibTeX</h2>
+    <div class="bib">
+      <button class="copy" type="button" data-copy="#bibtex">Copy</button>
+<pre id="bibtex">@article{ye2026heterogeneous,
+  title   = {Heterogeneous Agentic Coevolution},
+  author  = {Ye, Wenqian and Guan, Ziwei and Yang, Zi and Modi, Shivani and Wu, Cici Cong and He, Yunlong and Chen, Yuxin and Zhang, Zhengyu and Luo, Liang and Ranganathan, Venkatesh and Sun, Jianhui and Yao, Yantao and Chen, Wenlin and Zhang, Buyun and Wen, Ellie Dingqiao and Kautz, Henry and Zhang, Aidong},
+  journal = {arXiv preprint arXiv:2610.16078},
+  year    = {2026}
+}</pre>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="col">
+    <p>Correspondence: Wenqian Ye (<a href="mailto:wenqian@virginia.edu">wenqian@virginia.edu</a>) and Buyun Zhang
+      (<a href="mailto:buyunz@meta.com">buyunz@meta.com</a>). Code is available at
+      <a href="https://github.com/facebookresearch/hace">facebookresearch/hace</a>.</p>
+    <p class="muted">Fonts: Noto Sans and Google Sans Flex (SIL Open Font License). Protein viewer: 3Dmol.js (BSD).</p>
+  </div>
+</footer>
+
+<script src="assets/data/data.js"></script>
+<script src="assets/js/hc.js"></script>
+<script src="assets/js/components/fig1.js"></script>
+<script src="assets/js/components/loop.js"></script>
+<script src="assets/js/components/verify.js"></script>
+<script src="assets/js/components/rec.js"></script>
+<script src="assets/js/components/sci.js"></script>
+<script src="assets/js/components/evo.js"></script>
+<script src="assets/js/components/timeline.js"></script>
+<script src="assets/js/components/cases.js"></script>
+<script src="assets/js/components/ablation.js"></script>
+<script src="assets/js/components/harness.js"></script>
+<script src="assets/js/main.js"></script>
+</body>
+</html>
